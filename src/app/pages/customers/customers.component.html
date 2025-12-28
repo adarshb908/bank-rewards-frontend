@@ -1,0 +1,230 @@
+<!-- Customers Page -->
+<div class="customers-page">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a routerLink="/" class="logo">
+                <div class="logo-icon">
+                    <span class="logo-symbol">₹</span>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">BankRewards</span>
+                    <span class="logo-subtitle">CES Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a routerLink="/dashboard" class="nav-link">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a routerLink="/customers" class="nav-link">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-text">Customers</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/credit-cards" class="nav-link">
+                        <span class="nav-icon">💳</span>
+                        <span class="nav-text">Credit Cards</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/transactions" class="nav-link">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-text">Transactions</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/rewards" class="nav-link">
+                        <span class="nav-icon">🎁</span>
+                        <span class="nav-text">Rewards</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/catalog" class="nav-link">
+                        <span class="nav-icon">🛍️</span>
+                        <span class="nav-text">Catalog</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="content-header">
+            <div class="header-left">
+                <h1>Customers</h1>
+                <p>Manage all customer accounts and profiles</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-accent" (click)="openCreateModal()">
+                    <span>➕</span>
+                    <span>Add Customer</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Filters & Search -->
+        <section class="filters-section">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Search by name, email, or phone..." class="search-input"
+                    [(ngModel)]="searchQuery" (input)="onSearch()" />
+            </div>
+            <div class="filter-group">
+                <select class="filter-select" [(ngModel)]="selectedFilter" (change)="onFilterChange()">
+                    <option value="all">All Customers</option>
+                    <option value="premium">Premium Only</option>
+                    <option value="regular">Regular Only</option>
+                </select>
+            </div>
+            <div class="results-info">
+                Showing {{ paginatedCustomers.length }} of {{ filteredCustomers.length }} customers
+            </div>
+        </section>
+
+        <!-- Customers Table -->
+        <section class="table-section">
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Type</th>
+                            <th>Years with Bank</th>
+                            <th>Credit Cards</th>
+                            <th>Reward Points</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (customer of paginatedCustomers; track customer.id) {
+                        <tr>
+                            <td>
+                                <div class="customer-info">
+                                    <div class="customer-avatar">{{ customer.name.charAt(0) }}</div>
+                                    <div class="customer-details">
+                                        <span class="customer-name">{{ customer.name }}</span>
+                                        <span class="customer-id">#{{ customer.id }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="contact-info">
+                                    <span class="contact-email">{{ customer.email }}</span>
+                                    <span class="contact-phone">{{ customer.phone }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge" [class.premium]="customer.type === 'Premium'"
+                                    [class.regular]="customer.type === 'Regular'">
+                                    {{ customer.type === 'Premium' ? '👑' : '⭐' }} {{ customer.type }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="years-badge">{{ customer.yearsWithBank }} years</span>
+                            </td>
+                            <td>
+                                <span class="cards-count">💳 {{ customer.totalCards }}</span>
+                            </td>
+                            <td>
+                                <span class="points-value">{{ customer.rewardPoints | number }}</span>
+                            </td>
+                            <td>
+                                <span class="status-badge" [class.active]="customer.status === 'Active'"
+                                    [class.inactive]="customer.status === 'Inactive'">
+                                    {{ customer.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a [routerLink]="['/customers', customer.id]" class="action-btn view"
+                                        title="View Profile">👁️</a>
+                                    <button class="action-btn edit" title="Edit">✏️</button>
+                                    <button class="action-btn delete" title="Delete"
+                                        (click)="deleteCustomer(customer)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (totalPages > 1) {
+            <div class="pagination">
+                <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+                    ← Previous
+                </button>
+                <div class="page-numbers">
+                    @for (page of getPages(); track page) {
+                    <button class="page-num" [class.active]="page === currentPage" (click)="goToPage(page)">
+                        {{ page }}
+                    </button>
+                    }
+                </div>
+                <button class="page-btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+                    Next →
+                </button>
+            </div>
+            }
+        </section>
+    </main>
+
+    <!-- Create Customer Modal -->
+    @if (showCreateModal) {
+    <div class="modal-overlay" (click)="closeCreateModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Add New Customer</h2>
+                <button class="modal-close" (click)="closeCreateModal()">✕</button>
+            </div>
+            <form (ngSubmit)="createCustomer()" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" class="form-input" [(ngModel)]="newCustomer.name" name="name"
+                        placeholder="Enter customer name" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    <input type="email" class="form-input" [(ngModel)]="newCustomer.email" name="email"
+                        placeholder="Enter email address" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" [(ngModel)]="newCustomer.phone" name="phone"
+                        placeholder="Enter phone number" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Association Date</label>
+                    <input type="date" class="form-input" [(ngModel)]="newCustomer.associationDate"
+                        name="associationDate" />
+                    <small class="form-hint">Customer type will be auto-calculated based on this date</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" (click)="closeCreateModal()">Cancel</button>
+                    <button type="submit" class="btn btn-accent" [disabled]="isLoading">
+                        @if (isLoading) {
+                        <span class="spinner"></span>
+                        Creating...
+                        } @else {
+                        Create Customer
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+</div>

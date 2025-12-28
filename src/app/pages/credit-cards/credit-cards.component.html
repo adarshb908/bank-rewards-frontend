@@ -1,0 +1,166 @@
+<!-- Credit Cards Page -->
+<div class="cards-page">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a routerLink="/" class="logo">
+                <div class="logo-icon"><span class="logo-symbol">₹</span></div>
+                <div class="logo-text">
+                    <span class="logo-title">BankRewards</span>
+                    <span class="logo-subtitle">CES Portal</span>
+                </div>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item"><a routerLink="/dashboard" class="nav-link"><span class="nav-icon">📊</span><span
+                            class="nav-text">Dashboard</span></a></li>
+                <li class="nav-item"><a routerLink="/customers" class="nav-link"><span class="nav-icon">👥</span><span
+                            class="nav-text">Customers</span></a></li>
+                <li class="nav-item active"><a routerLink="/credit-cards" class="nav-link"><span
+                            class="nav-icon">💳</span><span class="nav-text">Credit Cards</span></a></li>
+                <li class="nav-item"><a routerLink="/transactions" class="nav-link"><span
+                            class="nav-icon">📈</span><span class="nav-text">Transactions</span></a></li>
+                <li class="nav-item"><a routerLink="/rewards" class="nav-link"><span class="nav-icon">🎁</span><span
+                            class="nav-text">Rewards</span></a></li>
+                <li class="nav-item"><a routerLink="/catalog" class="nav-link"><span class="nav-icon">🛍️</span><span
+                            class="nav-text">Catalog</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="header-left">
+                <h1>Credit Cards</h1>
+                <p>Manage customer credit cards</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-accent" (click)="openAddModal()">
+                    <span>➕</span><span>Add Card</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Search -->
+        <section class="filters-section">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Search by card holder or card number..." class="search-input"
+                    [(ngModel)]="searchQuery" (input)="onSearch()" />
+            </div>
+            <div class="results-info">{{ filteredCards.length }} cards found</div>
+        </section>
+
+        <!-- Cards Grid -->
+        <section class="cards-grid">
+            @for (card of filteredCards; track card.id) {
+            <div class="credit-card-wrapper">
+                <div class="credit-card" [style.background]="getCardGradient(card.cardType)">
+                    <div class="card-header">
+                        <span class="card-type-badge">{{ card.cardType }}</span>
+                        <span class="card-status" [class.active]="card.status === 'Active'"
+                            [class.blocked]="card.status === 'Blocked'">{{ card.status }}</span>
+                    </div>
+                    <div class="card-chip"></div>
+                    <div class="card-number">{{ card.maskedNumber }}</div>
+                    <div class="card-footer">
+                        <div class="card-holder">
+                            <span class="label">Card Holder</span>
+                            <span class="value">{{ card.cardHolder }}</span>
+                        </div>
+                        <div class="card-expiry">
+                            <span class="label">Expires</span>
+                            <span class="value">{{ card.expiryDate }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-details">
+                    <div class="detail-item">
+                        <span class="detail-icon">👤</span>
+                        <div class="detail-content">
+                            <span class="detail-label">Customer Type</span>
+                            <span class="detail-value" [class.premium]="card.customerType === 'Premium'">{{
+                                card.customerType === 'Premium' ? '👑' : '⭐' }} {{ card.customerType }}</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">📊</span>
+                        <div class="detail-content">
+                            <span class="detail-label">Transactions</span>
+                            <span class="detail-value">{{ card.totalTransactions }}</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">💰</span>
+                        <div class="detail-content">
+                            <span class="detail-label">Total Amount</span>
+                            <span class="detail-value">₹{{ (card.totalAmount / 100) | number:'1.0-0' }}</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a [routerLink]="['/transactions']" [queryParams]="{cardId: card.id}" class="action-link">View
+                            Transactions →</a>
+                    </div>
+                </div>
+            </div>
+            }
+        </section>
+    </main>
+
+    <!-- Add Card Modal -->
+    @if (showAddModal) {
+    <div class="modal-overlay" (click)="closeAddModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Add New Credit Card</h2>
+                <button class="modal-close" (click)="closeAddModal()">✕</button>
+            </div>
+            <form (ngSubmit)="addCard()" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label">Customer ID *</label>
+                    <input type="number" class="form-input" [(ngModel)]="newCard.customerId" name="customerId"
+                        placeholder="Enter customer ID" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Card Number *</label>
+                    <input type="text" class="form-input" [(ngModel)]="newCard.cardNumber" name="cardNumber"
+                        placeholder="Enter 16-digit card number" maxlength="16" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Card Holder Name *</label>
+                    <input type="text" class="form-input" [(ngModel)]="newCard.cardHolder" name="cardHolder"
+                        placeholder="Enter name as on card" required />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Expiry Month</label>
+                        <input type="text" class="form-input" [(ngModel)]="newCard.expiryMonth" name="expiryMonth"
+                            placeholder="MM" maxlength="2" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Expiry Year</label>
+                        <input type="text" class="form-input" [(ngModel)]="newCard.expiryYear" name="expiryYear"
+                            placeholder="YY" maxlength="2" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Card Type</label>
+                    <select class="form-input" [(ngModel)]="newCard.cardType" name="cardType">
+                        <option value="Visa">Visa</option>
+                        <option value="MasterCard">MasterCard</option>
+                        <option value="RuPay">RuPay</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" (click)="closeAddModal()">Cancel</button>
+                    <button type="submit" class="btn btn-accent" [disabled]="isLoading">
+                        @if (isLoading) { <span class="spinner"></span>Adding... } @else { Add Card }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+</div>

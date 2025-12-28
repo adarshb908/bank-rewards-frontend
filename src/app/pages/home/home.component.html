@@ -1,0 +1,265 @@
+<!-- ========================================
+     BANK REWARDS PORTAL - Home Page
+     Premium Banking Landing Page
+     ======================================== -->
+
+<div class="home-page">
+    <!-- Animated Background -->
+    <div class="bg-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="grid-pattern"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="header glass">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <span class="logo-symbol">₹</span>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">BankRewards</span>
+                        <span class="logo-subtitle">CES Portal</span>
+                    </div>
+                </div>
+
+                <div class="nav-links">
+                    <a href="#features" class="nav-link">Features</a>
+                    <a href="#rewards" class="nav-link">Rewards</a>
+                    <a href="#stats" class="nav-link">Analytics</a>
+                </div>
+
+                <div class="nav-actions">
+                    <a routerLink="/login" class="btn btn-outline">
+                        <span class="btn-icon">🔐</span>
+                        Login
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content animate-fade-in">
+                <div class="hero-badge">
+                    <span class="badge-icon">⚡</span>
+                    <span class="badge-text">Customer Executive Support System</span>
+                </div>
+
+                <h1 class="hero-title">
+                    Bank Reward
+                    <span class="text-gradient">Redemption</span>
+                    System
+                </h1>
+
+                <p class="hero-description">
+                    Streamline customer management, credit card operations, transaction processing,
+                    and reward redemptions with our powerful internal CES portal. Built for efficiency,
+                    designed for excellence.
+                </p>
+
+                <div class="hero-actions">
+                    <a routerLink="/login" class="btn btn-accent btn-lg">
+                        <span>Get Started</span>
+                        <span class="btn-arrow">→</span>
+                    </a>
+                    <a href="#features" class="btn btn-outline btn-lg">
+                        <span>Learn More</span>
+                    </a>
+                </div>
+
+                <div class="hero-metrics">
+                    @for (stat of stats; track stat.label) {
+                    <div class="metric-card">
+                        <span class="metric-value">{{ stat.value }}</span>
+                        <span class="metric-label">{{ stat.label }}</span>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="hero-visual animate-slide-right">
+                <div class="visual-card main-card animate-float">
+                    <div class="card-header">
+                        <div class="card-chip"></div>
+                        <span class="card-type">Premium</span>
+                    </div>
+                    <div class="card-number">•••• •••• •••• 4589</div>
+                    <div class="card-footer">
+                        <div class="card-holder">
+                            <span class="label">Card Holder</span>
+                            <span class="value">JOHN DOE</span>
+                        </div>
+                        <div class="card-expiry">
+                            <span class="label">Expires</span>
+                            <span class="value">12/28</span>
+                        </div>
+                    </div>
+                    <div class="card-glow"></div>
+                </div>
+
+                <div class="floating-badge badge-points animate-glow">
+                    <span class="badge-icon">🎁</span>
+                    <span class="badge-value">45,000</span>
+                    <span class="badge-label">Points</span>
+                </div>
+
+                <div class="floating-badge badge-status">
+                    <span class="status-dot"></span>
+                    <span>Premium Customer</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header animate-fade-in">
+                <span class="section-badge">Features</span>
+                <h2 class="section-title">Everything You Need to <span class="text-gradient">Manage Rewards</span></h2>
+                <p class="section-description">
+                    Comprehensive tools for customer executives to handle all aspects of the reward system efficiently.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                @for (feature of features; track feature.title; let i = $index) {
+                <div class="feature-card" [style.animation-delay]="(i * 0.1) + 's'">
+                    <div class="feature-icon">{{ feature.icon }}</div>
+                    <h3 class="feature-title">{{ feature.title }}</h3>
+                    <p class="feature-description">{{ feature.description }}</p>
+                    <div class="feature-arrow">→</div>
+                </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Reward Categories Section -->
+    <section class="rewards" id="rewards">
+        <div class="container">
+            <div class="section-header animate-fade-in">
+                <span class="section-badge">Catalog</span>
+                <h2 class="section-title">Explore <span class="text-gradient">Reward Categories</span></h2>
+                <p class="section-description">
+                    Six exciting categories with 28+ reward items for customers to redeem their points.
+                </p>
+            </div>
+
+            <div class="rewards-grid">
+                @for (category of rewardCategories; track category.name; let i = $index) {
+                <div class="reward-category-card" [style.animation-delay]="(i * 0.1) + 's'">
+                    <div class="category-icon">{{ category.icon }}</div>
+                    <h3 class="category-name">{{ category.name }}</h3>
+                    <span class="category-count">{{ category.count }} items</span>
+                    <div class="category-hover-effect"></div>
+                </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section" id="stats">
+        <div class="container">
+            <div class="stats-content glass">
+                <div class="stats-text">
+                    <span class="section-badge">Analytics</span>
+                    <h2 class="stats-title">Trusted by Leading <span class="text-gradient">Banks Nationwide</span></h2>
+                    <p class="stats-description">
+                        Our platform powers reward programs for major financial institutions,
+                        processing millions of transactions and redemptions every month.
+                    </p>
+                    <a routerLink="/login" class="btn btn-accent">
+                        Start Managing Rewards
+                    </a>
+                </div>
+
+                <div class="stats-visual">
+                    <div class="stat-ring">
+                        <svg viewBox="0 0 200 200">
+                            <circle cx="100" cy="100" r="80" class="ring-bg" />
+                            <circle cx="100" cy="100" r="80" class="ring-progress" />
+                        </svg>
+                        <div class="ring-content">
+                            <span class="ring-value">99.9%</span>
+                            <span class="ring-label">Satisfaction</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content animate-fade-in">
+                <h2 class="cta-title">Ready to Get Started?</h2>
+                <p class="cta-description">
+                    Login to the CES Portal and start managing customer rewards today.
+                </p>
+                <div class="cta-actions">
+                    <a routerLink="/login" class="btn btn-accent btn-lg">
+                        <span>Login to Portal</span>
+                        <span class="btn-arrow">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <span class="logo-symbol">₹</span>
+                        </div>
+                        <div class="logo-text">
+                            <span class="logo-title">BankRewards</span>
+                            <span class="logo-subtitle">CES Portal</span>
+                        </div>
+                    </div>
+                    <p class="footer-tagline">
+                        Empowering customer executives with powerful reward management tools.
+                    </p>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Product</h4>
+                        <a href="#features">Features</a>
+                        <a href="#rewards">Rewards</a>
+                        <a href="#stats">Analytics</a>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Support</h4>
+                        <a href="#">Documentation</a>
+                        <a href="#">Help Center</a>
+                        <a href="#">Contact</a>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Legal</h4>
+                        <a href="#">Privacy Policy</a>
+                        <a href="#">Terms of Service</a>
+                        <a href="#">Compliance</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2024 BankRewards CES Portal. All rights reserved.</p>
+                <p>Internal Use Only - Confidential</p>
+            </div>
+        </div>
+    </footer>
+</div>

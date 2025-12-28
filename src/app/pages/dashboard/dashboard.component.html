@@ -1,0 +1,223 @@
+<!-- Dashboard Page -->
+<div class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a routerLink="/" class="logo">
+                <div class="logo-icon">
+                    <span class="logo-symbol">₹</span>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">BankRewards</span>
+                    <span class="logo-subtitle">CES Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                @for (item of menuItems; track item.title) {
+                <li class="nav-item" [class.active]="item.active">
+                    <a [routerLink]="item.route" class="nav-link">
+                        <span class="nav-icon">{{ item.icon }}</span>
+                        <span class="nav-text">{{ item.title }}</span>
+                    </a>
+                </li>
+                }
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">{{ currentUser.avatar }}</div>
+                <div class="user-info">
+                    <span class="user-name">{{ currentUser.name }}</span>
+                    <span class="user-role">{{ currentUser.role }}</span>
+                </div>
+            </div>
+            <button class="logout-btn" (click)="logout()">
+                <span>🚪</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="content-header">
+            <div class="header-left">
+                <h1>Dashboard</h1>
+                <p>Welcome back, {{ currentUser.name }}! Here's what's happening today.</p>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" placeholder="Search customers, cards..." class="search-input" />
+                </div>
+                <button class="notification-btn">
+                    <span>🔔</span>
+                    <span class="notification-badge">3</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                @for (stat of stats; track stat.title) {
+                <div class="stat-card" [attr.data-color]="stat.color">
+                    <div class="stat-icon">{{ stat.icon }}</div>
+                    <div class="stat-content">
+                        <span class="stat-title">{{ stat.title }}</span>
+                        <span class="stat-value">{{ stat.value }}</span>
+                        <div class="stat-change" [class.positive]="stat.isPositive" [class.negative]="!stat.isPositive">
+                            <span>{{ stat.change }}</span>
+                            <span>{{ stat.isPositive ? '↑' : '↓' }}</span>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions-section">
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="quick-actions-grid">
+                @for (action of quickActions; track action.title) {
+                <a [routerLink]="action.route" class="action-card" [attr.data-color]="action.color">
+                    <span class="action-icon">{{ action.icon }}</span>
+                    <span class="action-title">{{ action.title }}</span>
+                </a>
+                }
+            </div>
+        </section>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Recent Activities -->
+            <section class="activities-section">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Activities</h2>
+                    <a href="#" class="view-all">View All →</a>
+                </div>
+                <div class="activities-list">
+                    @for (activity of recentActivities; track activity.time) {
+                    <div class="activity-item">
+                        <div class="activity-icon">{{ activity.icon }}</div>
+                        <div class="activity-content">
+                            <span class="activity-action">{{ activity.action }}</span>
+                            <span class="activity-customer">{{ activity.customer }}</span>
+                        </div>
+                        <span class="activity-time">{{ activity.time }}</span>
+                    </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Reward Categories Overview -->
+            <section class="categories-section">
+                <div class="section-header">
+                    <h2 class="section-title">Popular Rewards</h2>
+                    <a routerLink="/catalog" class="view-all">View Catalog →</a>
+                </div>
+                <div class="categories-list">
+                    <div class="category-item">
+                        <span class="category-icon">🎴</span>
+                        <div class="category-info">
+                            <span class="category-name">Gift Cards</span>
+                            <span class="category-count">6 items</span>
+                        </div>
+                        <span class="category-popular">🔥</span>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">✈️</span>
+                        <div class="category-info">
+                            <span class="category-name">Travel & Holidays</span>
+                            <span class="category-count">5 items</span>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">🛍️</span>
+                        <div class="category-info">
+                            <span class="category-name">Shopping & Electronics</span>
+                            <span class="category-count">5 items</span>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-icon">🍽️</span>
+                        <div class="category-info">
+                            <span class="category-name">Dining & Lifestyle</span>
+                            <span class="category-count">4 items</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Customer Types Summary -->
+        <section class="summary-section">
+            <div class="summary-card">
+                <div class="summary-header">
+                    <h3>Customer Distribution</h3>
+                </div>
+                <div class="summary-content">
+                    <div class="customer-type">
+                        <div class="type-info">
+                            <span class="type-icon regular">⭐</span>
+                            <div class="type-details">
+                                <span class="type-name">Regular Customers</span>
+                                <span class="type-desc">&lt; 3 years | 5% rewards</span>
+                            </div>
+                        </div>
+                        <div class="type-stats">
+                            <span class="type-count">1,523</span>
+                            <div class="type-bar">
+                                <div class="type-progress regular" style="width: 54%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="customer-type">
+                        <div class="type-info">
+                            <span class="type-icon premium">👑</span>
+                            <div class="type-details">
+                                <span class="type-name">Premium Customers</span>
+                                <span class="type-desc">≥ 3 years | 10% rewards</span>
+                            </div>
+                        </div>
+                        <div class="type-stats">
+                            <span class="type-count">1,324</span>
+                            <div class="type-bar">
+                                <div class="type-progress premium" style="width: 46%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-header">
+                    <h3>Today's Highlights</h3>
+                </div>
+                <div class="highlights-grid">
+                    <div class="highlight-item">
+                        <span class="highlight-value">₹12.5L</span>
+                        <span class="highlight-label">Transaction Volume</span>
+                    </div>
+                    <div class="highlight-item">
+                        <span class="highlight-value">2,450</span>
+                        <span class="highlight-label">Transactions</span>
+                    </div>
+                    <div class="highlight-item">
+                        <span class="highlight-value">85,000</span>
+                        <span class="highlight-label">Points Earned</span>
+                    </div>
+                    <div class="highlight-item">
+                        <span class="highlight-value">32</span>
+                        <span class="highlight-label">Redemptions</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>

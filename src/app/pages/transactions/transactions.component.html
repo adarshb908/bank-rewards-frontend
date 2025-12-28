@@ -1,0 +1,176 @@
+<!-- Transactions Page -->
+<div class="transactions-page">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a routerLink="/" class="logo">
+                <div class="logo-icon"><span class="logo-symbol">₹</span></div>
+                <div class="logo-text">
+                    <span class="logo-title">BankRewards</span>
+                    <span class="logo-subtitle">CES Portal</span>
+                </div>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item"><a routerLink="/dashboard" class="nav-link"><span class="nav-icon">📊</span><span
+                            class="nav-text">Dashboard</span></a></li>
+                <li class="nav-item"><a routerLink="/customers" class="nav-link"><span class="nav-icon">👥</span><span
+                            class="nav-text">Customers</span></a></li>
+                <li class="nav-item"><a routerLink="/credit-cards" class="nav-link"><span
+                            class="nav-icon">💳</span><span class="nav-text">Credit Cards</span></a></li>
+                <li class="nav-item active"><a routerLink="/transactions" class="nav-link"><span
+                            class="nav-icon">📈</span><span class="nav-text">Transactions</span></a></li>
+                <li class="nav-item"><a routerLink="/rewards" class="nav-link"><span class="nav-icon">🎁</span><span
+                            class="nav-text">Rewards</span></a></li>
+                <li class="nav-item"><a routerLink="/catalog" class="nav-link"><span class="nav-icon">🛍️</span><span
+                            class="nav-text">Catalog</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="header-left">
+                <h1>Transactions</h1>
+                <p>View and manage card transactions</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-outline" (click)="generateTransactions()"
+                    [disabled]="isGenerating || selectedCardId === 'all'">
+                    @if (isGenerating) { <span class="spinner"></span>Generating... } @else { 🎲 Generate 50
+                    Transactions }
+                </button>
+                <button class="btn btn-accent" (click)="processRewards()"
+                    [disabled]="isProcessing || unprocessedCount === 0">
+                    @if (isProcessing) { <span class="spinner"></span>Processing... } @else { 🎁 Process Rewards ({{
+                    unprocessedCount }}) }
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <section class="stats-row">
+            <div class="stat-card">
+                <span class="stat-icon">📊</span>
+                <div class="stat-info">
+                    <span class="stat-value">{{ transactions.length }}</span>
+                    <span class="stat-label">Total Transactions</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">⏳</span>
+                <div class="stat-info">
+                    <span class="stat-value">{{ unprocessedCount }}</span>
+                    <span class="stat-label">Pending Processing</span>
+                </div>
+            </div>
+            <div class="stat-card highlight">
+                <span class="stat-icon">🎁</span>
+                <div class="stat-info">
+                    <span class="stat-value">{{ totalUnprocessedPoints | number }}</span>
+                    <span class="stat-label">Points to Process</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters -->
+        <section class="filters-section">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Search merchant or category..." class="search-input"
+                    [(ngModel)]="searchQuery" (input)="applyFilters()" />
+            </div>
+            <select class="filter-select" [(ngModel)]="selectedCardId" (change)="onFilterChange()">
+                <option value="all">All Cards</option>
+                @for (card of cards; track card.id) {
+                <option [value]="card.id">{{ card.maskedNumber }}</option>
+                }
+            </select>
+            <div class="results-info">{{ filteredTransactions.length }} transactions</div>
+        </section>
+
+        <!-- Transactions Table -->
+        <section class="table-section">
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th>
+                            <th>Card</th>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Reward Points</th>
+                            <th>Processed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (txn of paginatedTransactions; track txn.id) {
+                        <tr>
+                            <td>
+                                <div class="txn-info">
+                                    <span class="txn-icon">{{ getCategoryIcon(txn.category) }}</span>
+                                    <div class="txn-details">
+                                        <span class="txn-merchant">{{ txn.merchant }}</span>
+                                        <span class="txn-id">#TXN{{ txn.id.toString().padStart(6, '0') }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="card-badge">💳 {{ txn.maskedCardNumber }}</span></td>
+                            <td><span class="amount">₹{{ txn.amount | number }}</span></td>
+                            <td><span class="category-tag">{{ txn.category }}</span></td>
+                            <td><span class="date">{{ txn.date | date:'dd MMM yyyy' }}</span></td>
+                            <td>
+                                <span class="status-badge" [class.completed]="txn.status === 'Completed'"
+                                    [class.pending]="txn.status === 'Pending'" [class.failed]="txn.status === 'Failed'">
+                                    {{ txn.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="points" [class.unprocessed]="!txn.processed">+{{ txn.rewardPoints | number
+                                    }}</span>
+                            </td>
+                            <td>
+                                @if (txn.processed) {
+                                <span class="processed-badge">✓ Yes</span>
+                                } @else {
+                                <span class="unprocessed-badge">✗ No</span>
+                                }
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (totalPages > 1) {
+            <div class="pagination">
+                <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">←
+                    Previous</button>
+                <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+                <button class="page-btn" [disabled]="currentPage === totalPages"
+                    (click)="goToPage(currentPage + 1)">Next →</button>
+            </div>
+            }
+        </section>
+
+        <!-- Info Card -->
+        <section class="info-card">
+            <div class="info-icon">💡</div>
+            <div class="info-content">
+                <h3>Transaction Rules</h3>
+                <ul>
+                    <li>Transaction amounts range from ₹500 to ₹50,000</li>
+                    <li>50 transactions are generated per request</li>
+                    <li>Regular customers earn 5% reward points</li>
+                    <li>Premium customers earn 10% reward points</li>
+                    <li>Transactions can only be processed once</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+</div>

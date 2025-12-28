@@ -1,0 +1,222 @@
+<!-- Catalog Page -->
+<div class="catalog-page">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a routerLink="/" class="logo">
+                <div class="logo-icon">
+                    <span class="logo-symbol">₹</span>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">BankRewards</span>
+                    <span class="logo-subtitle">CES Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a routerLink="/dashboard" class="nav-link">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/customers" class="nav-link">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-text">Customers</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/credit-cards" class="nav-link">
+                        <span class="nav-icon">💳</span>
+                        <span class="nav-text">Credit Cards</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/transactions" class="nav-link">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-text">Transactions</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a routerLink="/rewards" class="nav-link">
+                        <span class="nav-icon">🎁</span>
+                        <span class="nav-text">Rewards</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a routerLink="/catalog" class="nav-link">
+                        <span class="nav-icon">🛍️</span>
+                        <span class="nav-text">Catalog</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Customer Points -->
+        <div class="sidebar-points">
+            <div class="points-card">
+                <span class="points-icon">🎁</span>
+                <div class="points-info">
+                    <span class="points-value">{{ customerPoints | number }}</span>
+                    <span class="points-label">Available Points</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="content-header">
+            <div class="header-left">
+                <h1>Reward Catalog</h1>
+                <p>Browse and redeem rewards for your customers</p>
+            </div>
+            <div class="header-right">
+                <button class="cart-btn" (click)="toggleCart()">
+                    <span class="cart-icon">🛒</span>
+                    <span>Cart</span>
+                    @if (cartItemCount > 0) {
+                    <span class="cart-badge">{{ cartItemCount }}</span>
+                    }
+                </button>
+            </div>
+        </header>
+
+        <!-- Categories -->
+        <section class="categories-section">
+            <div class="categories-scroll">
+                <button class="category-chip" [class.active]="selectedCategory === 'all'"
+                    (click)="selectCategory('all')">
+                    <span class="chip-icon">🏪</span>
+                    <span>All Items</span>
+                </button>
+                @for (category of categories; track category.id) {
+                <button class="category-chip" [class.active]="selectedCategory === category.id"
+                    (click)="selectCategory(category.id)">
+                    <span class="chip-icon">{{ category.icon }}</span>
+                    <span>{{ category.name }}</span>
+                    <span class="chip-count">{{ category.count }}</span>
+                </button>
+                }
+            </div>
+        </section>
+
+        <!-- Items Grid -->
+        <section class="items-section">
+            <div class="section-header">
+                <h2>{{ getCategoryName() }}</h2>
+                <span class="items-count">{{ filteredItems.length }} items</span>
+            </div>
+
+            <div class="items-grid">
+                @for (item of filteredItems; track item.id) {
+                <div class="item-card" [class.in-cart]="isInCart(item.id)">
+                    <div class="item-image">
+                        <span class="item-emoji">{{ item.image }}</span>
+                    </div>
+                    <div class="item-content">
+                        <h3 class="item-name">{{ item.name }}</h3>
+                        <p class="item-description">{{ item.description }}</p>
+                        <div class="item-footer">
+                            <div class="item-points">
+                                <span class="points-icon">🎁</span>
+                                <span class="points-value">{{ item.points | number }}</span>
+                                <span class="points-label">points</span>
+                            </div>
+                            <button class="add-btn" [class.added]="isInCart(item.id)" (click)="addToCart(item)">
+                                @if (isInCart(item.id)) {
+                                <span>✓ Added</span>
+                                } @else {
+                                <span>+ Add</span>
+                                }
+                            </button>
+                        </div>
+                    </div>
+                    @if (isInCart(item.id)) {
+                    <div class="in-cart-badge">In Cart</div>
+                    }
+                </div>
+                }
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Sidebar -->
+    @if (showCart) {
+    <div class="cart-overlay" (click)="toggleCart()"></div>
+    <aside class="cart-sidebar">
+        <div class="cart-header">
+            <h2>🛒 Your Cart</h2>
+            <button class="cart-close" (click)="toggleCart()">✕</button>
+        </div>
+
+        <div class="cart-content">
+            @if (cart.length === 0) {
+            <div class="cart-empty">
+                <span class="empty-icon">🛒</span>
+                <p>Your cart is empty</p>
+                <span class="empty-hint">Add items from the catalog to redeem</span>
+            </div>
+            } @else {
+            <div class="cart-items">
+                @for (item of cart; track item.id) {
+                <div class="cart-item">
+                    <div class="cart-item-image">{{ item.image }}</div>
+                    <div class="cart-item-details">
+                        <h4>{{ item.name }}</h4>
+                        <span class="cart-item-points">{{ item.points | number }} pts</span>
+                    </div>
+                    <div class="cart-item-actions">
+                        <div class="quantity-controls">
+                            <button class="qty-btn" (click)="updateQuantity(item.id, -1)">−</button>
+                            <span class="qty-value">{{ item.quantity }}</span>
+                            <button class="qty-btn" (click)="updateQuantity(item.id, 1)">+</button>
+                        </div>
+                        <button class="remove-btn" (click)="removeFromCart(item.id)">🗑️</button>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </div>
+
+        <div class="cart-footer">
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Items in cart</span>
+                    <span>{{ cartItemCount }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Points</span>
+                    <span class="total-points">{{ cartTotal | number }}</span>
+                </div>
+                <div class="summary-row balance" [class.insufficient]="cartTotal > customerPoints">
+                    <span>Available Points</span>
+                    <span>{{ customerPoints | number }}</span>
+                </div>
+                @if (cartTotal > customerPoints) {
+                <div class="insufficient-notice">
+                    <span>⚠️</span>
+                    <span>Insufficient points for redemption</span>
+                </div>
+                }
+            </div>
+            <button class="redeem-btn" [disabled]="!canRedeem" (click)="redeemCart()">
+                @if (canRedeem) {
+                <span>Redeem All Items</span>
+                <span class="redeem-arrow">→</span>
+                } @else if (cart.length === 0) {
+                <span>Cart is Empty</span>
+                } @else {
+                <span>Insufficient Points</span>
+                }
+            </button>
+            <p class="redeem-notice">⚠️ All items must be redeemed together. Partial redemption is not allowed.</p>
+        </div>
+    </aside>
+    }
+</div>
